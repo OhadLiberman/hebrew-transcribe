@@ -16,7 +16,7 @@
 ## התקנה
 
 ```bash
-git clone https://github.com/<USER>/hebrew-transcribe.git
+git clone https://github.com/OhadLiberman/hebrew-transcribe.git
 mkdir -p ~/.claude/skills
 cp -r hebrew-transcribe/skills/hebrew-transcribe ~/.claude/skills/
 pip install -r ~/.claude/skills/hebrew-transcribe/requirements.txt
@@ -25,7 +25,7 @@ pip install -r ~/.claude/skills/hebrew-transcribe/requirements.txt
 ב-Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/<USER>/hebrew-transcribe.git
+git clone https://github.com/OhadLiberman/hebrew-transcribe.git
 Copy-Item -Recurse hebrew-transcribe\skills\hebrew-transcribe "$env:USERPROFILE\.claude\skills\"
 pip install -r "$env:USERPROFILE\.claude\skills\hebrew-transcribe\requirements.txt"
 ```
