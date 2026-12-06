@@ -1,0 +1,10 @@
+{
+  "name": "hebrew-transcribe",
+  "description": "Transcribe Hebrew audio/video with the ivrit.ai Whisper model, proofread it with Claude, and export RTL Word documents",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ohad"
+  },
+  "homepage": "https://github.com/OhadLiberman/hebrew-transcribe",
+  "license": "MIT"
+}

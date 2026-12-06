@@ -1,4 +1,4 @@
-# תמלול עברית עם הגהה – Skill ל-Claude Code
+# תמלול עברית עם הגהה – Plugin ל-Claude Code
 
 כלי שמקבל הקלטות בעברית (שיעורים, קורסים, פגישות, פודקאסטים, סרטונים) ומחזיר **תמלול מוגה עם חותמות זמן**, כמסמך Word מיושר לימין וכקובץ טקסט.
 
@@ -13,30 +13,73 @@
 - כ-3GB זיכרון פנוי וכ-2GB מקום בדיסק בשביל המודל
 - חיבור לאינטרנט בהרצה הראשונה (הורדת המודל מ-Hugging Face)
 
-## התקנה
+## התקנה (מתוך Claude Code, בלי להוריד כלום ידנית)
+
+הריפו הזה הוא גם plugin marketplace של Claude Code, אז ההתקנה נעשית ישירות מ-GitHub.
+
+**אפשרות א': פקודה אחת** (בגרסה 2.1.275 של Claude Code ואילך). פותחים Claude Code וכותבים:
+
+```
+/plugin install hebrew-transcribe --marketplace OhadLiberman/hebrew-transcribe
+```
+
+**אפשרות ב': שתי פקודות** (בכל גרסה שתומכת ב-plugins):
+
+```
+/plugin marketplace add OhadLiberman/hebrew-transcribe
+/plugin install hebrew-transcribe@ohadliberman-hebrew-tools
+```
+
+ב-`/plugin install` נפתח חלון עם פרטי ה-plugin, ושם מאשרים את ההתקנה. כדי שהכלי ייטען, מתחילים session חדש או מריצים `/reload-plugins`.
+
+**מהטרמינל, מחוץ ל-Claude Code:** אותן פקודות עובדות גם כך:
+
+```bash
+claude plugin marketplace add OhadLiberman/hebrew-transcribe
+claude plugin install hebrew-transcribe@ohadliberman-hebrew-tools
+```
+
+לא צריך להתקין את ספריות ה-Python מראש. בשימוש הראשון Claude בודק אם הן מותקנות, ואם לא, מתקין אותן בעצמו (`faster-whisper`, `av`, `python-docx`).
+
+### עדכון והסרה
+
+```bash
+claude plugin marketplace update ohadliberman-hebrew-tools          # למשוך את הגרסה האחרונה
+claude plugin marketplace remove ohadliberman-hebrew-tools          # להסיר את הכלי ואת ה-marketplace
+```
+
+### התקנה ידנית (בלי מערכת ה-plugins)
+
+מעתיקים את תיקיית ה-Skill לתיקיית ה-Skills האישית:
 
 ```bash
 git clone https://github.com/OhadLiberman/hebrew-transcribe.git
 mkdir -p ~/.claude/skills
-cp -r hebrew-transcribe/skills/hebrew-transcribe ~/.claude/skills/
-pip install -r ~/.claude/skills/hebrew-transcribe/requirements.txt
+cp -r hebrew-transcribe/plugins/hebrew-transcribe/skills/hebrew-transcribe ~/.claude/skills/
 ```
 
 ב-Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/OhadLiberman/hebrew-transcribe.git
-Copy-Item -Recurse hebrew-transcribe\skills\hebrew-transcribe "$env:USERPROFILE\.claude\skills\"
-pip install -r "$env:USERPROFILE\.claude\skills\hebrew-transcribe\requirements.txt"
+Copy-Item -Recurse hebrew-transcribe\plugins\hebrew-transcribe\skills\hebrew-transcribe "$env:USERPROFILE\.claude\skills\"
 ```
 
 ## שימוש
 
-פותחים Claude Code וכותבים, למשל:
+פותחים Claude Code וכותבים בשפה חופשית, למשל:
 
 > תמלל את כל ההקלטות בתיקייה `C:\Users\me\Downloads\קורס` ותעשה הגהה
 
-Claude מריץ את התמלול ברקע, מגיה כל קטע ושומר את המסמכים בתיקייה `transcripts` ליד ההקלטות.
+Claude מזהה את הבקשה ומפעיל את הכלי לבד. אפשר גם להפעיל אותו במפורש:
+
+```
+/hebrew-transcribe:hebrew-transcribe תמלל את C:\Users\me\Downloads\קורס
+```
+
+Claude מריץ את התמלול ברקע, מגיה כל קטע ושומר את המסמכים בתיקייה `transcripts` ליד ההקלטות. הכלי עובד גם על קבצי וידאו (mp4, mkv, mov ועוד), ומתמלל את ערוץ השמע שלהם.
+
+> הכלי מיועד ל-Claude Code שרץ על המחשב שלכם. ב-Claude באתר או באפליקציה הוא לא יעבוד, כי הסביבה שם לא מאפשרת להוריד את המודל ולהריץ תמלול ארוך.
 
 ### כמה זמן זה לוקח?
 
@@ -52,7 +95,10 @@ Claude מריץ את התמלול ברקע, מגיה כל קטע ושומר את
 אפשר להריץ את הסקריפטים ישירות:
 
 ```bash
-cd ~/.claude/skills/hebrew-transcribe/scripts
+git clone https://github.com/OhadLiberman/hebrew-transcribe.git
+cd hebrew-transcribe/plugins/hebrew-transcribe/skills/hebrew-transcribe
+pip install -r requirements.txt
+cd scripts
 python transcribe.py "/path/to/recordings" --out work
 python fix.py dict work/lesson1          # מילון תיקונים
 python fix.py merge work/lesson1
@@ -61,7 +107,7 @@ python make_docx.py work/lesson1/transcript.txt lesson1.docx --title "שיעור
 
 ## התאמה לנושא שלכם
 
-בתיקייה `dictionaries/` יש קובצי JSON של תיקונים קבועים, בפורמט `[טקסט שגוי, טקסט נכון]`:
+בתיקייה `plugins/hebrew-transcribe/skills/hebrew-transcribe/dictionaries/` יש קובצי JSON של תיקונים קבועים, בפורמט `[טקסט שגוי, טקסט נכון]`:
 
 - `general-he.json`: תיקונים כלליים.
 - `finance-he.json`: מונחים משוק ההון. נבנה מהגהה של כ-9 שעות של קורס השקעות.
@@ -71,15 +117,20 @@ python make_docx.py work/lesson1/transcript.txt lesson1.docx --title "שיעור
 ## מבנה
 
 ```
-skills/hebrew-transcribe/
-├── SKILL.md            ההוראות ש-Claude עוקב אחריהן
-├── requirements.txt
-├── scripts/
-│   ├── transcribe.py   תמלול בקטעים (faster-whisper)
-│   ├── fix.py          מילון, תיקונים לפי קטע, איחוד
-│   └── make_docx.py    יצירת מסמך Word מימין לשמאל
-└── dictionaries/       מילוני תיקונים
+.claude-plugin/marketplace.json           הגדרת ה-marketplace
+plugins/hebrew-transcribe/
+├── .claude-plugin/plugin.json            הגדרת ה-plugin
+└── skills/hebrew-transcribe/
+    ├── SKILL.md            ההוראות ש-Claude עוקב אחריהן
+    ├── requirements.txt
+    ├── scripts/
+    │   ├── transcribe.py   תמלול בקטעים (faster-whisper)
+    │   ├── fix.py          מילון, תיקונים לפי קטע, איחוד
+    │   └── make_docx.py    יצירת מסמך Word מימין לשמאל
+    └── dictionaries/       מילוני תיקונים
 ```
+
+אחרי התקנה כ-plugin, המילונים נמצאים בעותק המקומי של ה-plugin. אפשר גם לבקש מ-Claude: "תוסיף למילון תיקון X → Y".
 
 ## רישיון
 

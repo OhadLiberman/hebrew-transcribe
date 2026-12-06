@@ -1,0 +1,14 @@
+{
+  "name": "ohadliberman-hebrew-tools",
+  "description": "כלים לעבודה עם עברית ב-Claude Code",
+  "owner": {
+    "name": "Ohad"
+  },
+  "plugins": [
+    {
+      "name": "hebrew-transcribe",
+      "source": "./plugins/hebrew-transcribe",
+      "description": "תמלול הקלטות ווידאו בעברית עם Whisper של ivrit.ai, הגהה על ידי Claude ויצוא למסמכי Word"
+    }
+  ]
+}
